@@ -124,3 +124,50 @@ Content-Type: application/json
     ]
   ]
 }
+
+###
+
+# 5. Restricted-area index for the live version and every plot. Expected HTTP 200
+POST {{base}}/v1/actions/plot-restriction-index
+Content-Type: application/json
+
+{
+  "limit": 100
+}
+
+###
+
+# 6. Pin a historical version for one plot; withdrawal overlays do not apply. Expected HTTP 200
+POST {{base}}/v1/actions/plot-restriction-index
+Content-Type: application/json
+
+{
+  "plot": "cedar-9",
+  "version": 1
+}
+
+###
+
+# 7. Record the field briefing sheet for the live version. Expected HTTP 200
+POST {{base}}/v1/actions/record-plot-briefing
+Content-Type: application/json
+
+{
+  "plot": "cedar-9",
+  "note": "Field briefing sheet held at the site office"
+}
+
+###
+
+# 8. After a late block on a held record, the same index call keeps the briefed
+#    value and returns rebrief_required=true with hold_briefed_value_pending_rebrief.
+POST {{base}}/v1/actions/flag-evidence
+Content-Type: application/json
+
+{
+  "incident": "late-withdrawal",
+  "record": "prepared-area",
+  "effect": "block",
+  "cause": "Withdrawal notice arrived after the briefing sheet",
+  "expected_incident_sequence": 0
+}

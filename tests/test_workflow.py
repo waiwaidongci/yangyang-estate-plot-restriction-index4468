@@ -46,3 +46,21 @@ class OperatorWorkflowTests(unittest.TestCase):
         corrected, _ = self.app.dispatch('compare-publications', {'previous': 1, 'version': 2})
         self.assertFalse(restored['difference'])
         self.assertTrue(corrected['difference'])
+
+    def test_restriction_actions_are_registered(self):
+        self.assertIn('plot-restriction-index', workflow.ACTIONS)
+        self.assertIn('record-plot-briefing', workflow.ACTIONS)
+
+    def test_geometry_cache_is_keyed_by_polygon_content(self):
+        from service.domain import restriction
+        from fractions import Fraction
+        square = ((0, 0), (5, 0), (5, 5), (0, 5))
+        first_area, first_total = restriction._cached_metric((square,), ())
+        other = ((10, 10), (15, 10), (15, 15), (10, 15))
+        other_area, _ = restriction._cached_metric((other,), ())
+        again_area, again_total = restriction._cached_metric((square,), ())
+        self.assertEqual((first_area, first_total), (Fraction(25), Fraction(25)))
+        self.assertEqual(other_area, Fraction(25))
+        self.assertIs(again_area, first_area)
+        self.assertIs(again_total, first_total)
+        self.assertLessEqual(restriction._cached_metric.cache_info().currsize, restriction.GEOMETRY_CACHE)
